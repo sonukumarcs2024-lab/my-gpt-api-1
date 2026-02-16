@@ -1,0 +1,28 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+import requests
+
+app = FastAPI()
+
+HF_TOKEN = "YOUR_HF_TOKEN"
+
+API_URL = "https://api-inference.huggingface.co/models/microsoft/phi-2"
+
+headers = {
+    "Authorization": f"Bearer {HF_TOKEN}"
+}
+
+class ChatRequest(BaseModel):
+    prompt: str
+
+@app.post("/chat")
+def chat(req: ChatRequest):
+
+    payload = {
+        "inputs": req.prompt,
+        "parameters": {"max_length": 200}
+    }
+
+    response = requests.post(API_URL, headers=headers, json=payload)
+
+    return response.json()
